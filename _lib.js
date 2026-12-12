@@ -62,12 +62,7 @@ export async function whoami(request, env, g, diag = {}) {
   if (!d.ok) { diag.why = 'profil tidak terbaca dari Firestore (HTTP ' + d.status + '); cek koleksi profiles dan ID dokumen = User UID'; return { uid, profile: null }; }
   const f = (await d.json()).fields || {};
   const role = f.role?.stringValue;
-  let mfa = true;
-  if (role === 'admin') {   // admin wajib lolos verifikasi 2 langkah pada sesi login yang sama
-    const at = Number(JSON.parse(atob(idToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))?.auth_time);
-    const m = await fsGet(g, 'mfa/' + uid);
-    mfa = !!m && Number(m.okAuthTime) === at;
-  }
+  const mfa = true;   // verifikasi 2 langkah dinonaktifkan
   return { uid, profile: { role, nama: f.nama?.stringValue || '', username: f.username?.stringValue || '', aktif: f.aktif?.booleanValue !== false, mfa } };
 }
 export const fsUrl = (pid, path) => `https://firestore.googleapis.com/v1/projects/${pid}/databases/(default)/documents/${path}`;

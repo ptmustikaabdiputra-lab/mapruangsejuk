@@ -4117,14 +4117,7 @@ async function cloudAfterLogin(){
     showAuth('login');
     return authErr(prof?'Akun dinonaktifkan. Hubungi admin.':'Akun ini belum terdaftar sebagai staf.');
   }
-  if(prof.role==='admin'){
-    const aal=await CLOUD.auth.aal();
-    if(aal.currentLevel!=='aal2'){
-      const f=await CLOUD.auth.factors();
-      const ver=(f.totp||[]).find(x=>x.status==='verified');
-      return showMfa(ver?'challenge':'enroll',ver?ver.id:null);
-    }
-  }
+  // Login cukup username + password (verifikasi 2 langkah/QR dinonaktifkan).
   return cloudHydrate(prof);
 }
 

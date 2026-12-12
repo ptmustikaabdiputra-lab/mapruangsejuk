@@ -19,7 +19,6 @@ export async function onRequestPost({ request, env, params }) {
   const me = await whoami(request, env, g, diag);
   if (!me) return json({ ok: false, error: 'Harus login.' + (diag.why ? ' (' + diag.why + ')' : '') }, 401);
   if (!me.profile || !me.profile.aktif) return json({ ok: false, error: 'Akun tidak aktif.' }, 403);
-  if (!me.profile.mfa) return json({ ok: false, error: 'Verifikasi 2 langkah diperlukan.' }, 403);
   let b; try { b = await request.json(); } catch { return json({ ok: false, error: 'Data tidak valid.' }, 400); }
   return name === 'ai' ? ai(b, env) : adminUsers(b, me, g);
 }
