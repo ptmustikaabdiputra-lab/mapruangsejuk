@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function pr()    { return get(/databases/$(db)/documents/profiles/$(request.auth.uid)).data; }
+    function mfaOk() { return exists(/databases/$(db)/documents/mfa/$(request.auth.uid))
+                         && get(/databases/$(db)/documents/mfa/$(request.auth.uid)).data.okAuthTime == request.auth.token.auth_time; }
+    function staff() { return request.auth != null
+                         && exists(/databases/$(db)/documents/profiles/$(request.auth.uid))
+                         && pr().aktif != false
+                         && (pr().role != 'admin' || mfaOk()); }   // admin wajib verifikasi 2 langkah
+    function role()  { return pr().role; }
+    function tech()  { return pr().tech_id; }
+    function isAdmin() { return staff() && role() == 'admin'; }
+    function isKasir() { return staff() && role() == 'kasir'; }
+    function isTek()   { return staff() && role() == 'teknisi'; }
+
+    match /profiles/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow write: if false;               // hanya lewat /api/admin-users
+    }
+
+    match /customers/{id}   { allow read: if isAdmin() || isKasir() || isTek();
+                              allow write: if isAdmin() || isKasir(); }
+    match /technicians/{id} { allow read: if isAdmin() || isKasir() || (isTek() && id == tech());
+                              allow write: if isAdmin() || isKasir(); }
+    match /catalog/{id}     { allow read: if staff(); allow write: if isAdmin(); }
+    match /orders/{id} {
+      allow read:   if isAdmin() || isKasir() || (isTek() && resource.data.techId == tech());
+      allow create: if isAdmin() || isKasir();
+      allow update: if isAdmin() || isKasir()
+                    || (isTek() && resource.data.techId == tech() && request.resource.data.techId == tech());
+      allow delete: if isAdmin() || isKasir();
+    }
+    match /photos/{id} {
+      allow read, write: if isAdmin() || isKasir()
+        || (isTek() && get(/databases/$(db)/documents/orders/$(request.resource.data.orderId)).data.techId == tech());
+      allow read: if isTek() && get(/databases/$(db)/documents/orders/$(resource.data.orderId)).data.techId == tech();
+    }
+    match /{col}/{id} {
+      allow read, write: if isAdmin()
+        && col in ['payroll','users','logs','bookings','pushsubs','expenses','contracts','acunits','payments','settings'];
+    }
+    match /bookings/{id}  { allow read, write: if isKasir(); }
+    match /expenses/{id}  { allow read, write: if isKasir(); }
+    match /contracts/{id} { allow read, write: if isKasir(); }
+    match /acunits/{id}   { allow read, write: if isKasir(); }
+    match /payments/{id}  { allow read: if isKasir(); }
+    match /pushsubs/{id}  { allow read, write: if isKasir(); }
+    match /logs/{id}      { allow create: if staff(); }
+    match /settings/{id} {
+      allow read: if staff();
+      allow update: if isKasir() && id == 'company'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nextNo','nextInv','nextKtr']);
+    }
+  }
+}

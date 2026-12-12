@@ -1,0 +1,14 @@
+{
+  // Nama HARUS sama dengan nama Worker di Cloudflare (di sini: map-ruangsejuk).
+  "name": "map-ruangsejuk",
+  "main": "worker.js",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    // Hanya isi folder ini yang menjadi halaman publik.
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  // Asisten AI gratis (Cloudflare Workers AI). Tanpa API key.
+  "ai": { "binding": "AI" },
+  "observability": { "enabled": true }
+}
