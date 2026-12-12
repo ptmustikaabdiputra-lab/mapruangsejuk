@@ -4,20 +4,29 @@ export const b64u = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).repla
 export const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
 
 export async function googleToken(env) {
-  const sa = JSON.parse(env.FIREBASE_SA);
+  // Setiap kegagalan diberi alasan yang jelas agar mudah diperbaiki (pesan tidak memuat isi rahasia).
+  if (!env.FIREBASE_SA) throw new Error('rahasia FIREBASE_SA belum terpasang di Worker ini (pasang di Settings > Variables and Secrets milik Worker, bukan di Build variables) atau belum di-deploy');
+  let sa; try { sa = JSON.parse(env.FIREBASE_SA); } catch (_) { throw new Error('isi FIREBASE_SA bukan JSON utuh (tempel seluruh isi file .json, dari { sampai })'); }
+  if (!sa || !sa.private_key || !sa.client_email) throw new Error('isi FIREBASE_SA bukan file service account (tidak ada private_key / client_email)');
   const now = Math.floor(Date.now() / 1000);
   const head = b64u(enc.encode(JSON.stringify({ alg: 'RS256', typ: 'JWT' })));
   const body = b64u(enc.encode(JSON.stringify({ iss: sa.client_email, sub: sa.client_email,
     aud: 'https://oauth2.googleapis.com/token', scope: 'https://www.googleapis.com/auth/cloud-platform', iat: now, exp: now + 3600 })));
-  const pem = sa.private_key.replace(/-----[^-]+-----|\s/g, '');
-  const key = await crypto.subtle.importKey('pkcs8', Uint8Array.from(atob(pem), c => c.charCodeAt(0)),
-    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
-  const sig = b64u(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, enc.encode(head + '.' + body)));
-  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: 'grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=' + head + '.' + body + '.' + sig });
-  const j = await r.json();
-  if (!j.access_token) throw new Error('Token Google gagal');
+  let sig;
+  try {
+    const pem = sa.private_key.replace(/-----[^-]+-----|\s/g, '');
+    const key = await crypto.subtle.importKey('pkcs8', Uint8Array.from(atob(pem), c => c.charCodeAt(0)),
+      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+    sig = b64u(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, enc.encode(head + '.' + body)));
+  } catch (_) { throw new Error('private_key di FIREBASE_SA rusak; buat kunci baru di Firebase lalu tempel ulang'); }
+  let j;
+  try {
+    const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=' + head + '.' + body + '.' + sig });
+    j = await r.json();
+  } catch (_) { throw new Error('tidak bisa menghubungi server Google'); }
+  if (!j.access_token) throw new Error('Google menolak kunci: ' + (j.error_description || j.error || 'tidak diketahui') + ' (kunci mungkin sudah dihapus/dinonaktifkan di Google Cloud)');
   return { token: j.access_token, pid: sa.project_id };
 }
 

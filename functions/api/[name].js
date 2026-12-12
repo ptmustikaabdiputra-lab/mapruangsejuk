@@ -14,7 +14,7 @@ export async function onRequestPost({ request, env, params }) {
   const name = params.name;
   if (!['admin-users', 'ai'].includes(name)) return json({ ok: false, error: 'Fungsi belum tersedia.' }, 404);
   let g;
-  try { g = await googleToken(env); } catch (e) { return json({ ok: false, error: 'Server belum dikonfigurasi (FIREBASE_SA).' }, 500); }
+  try { g = await googleToken(env); } catch (e) { return json({ ok: false, error: 'Server belum dikonfigurasi: ' + ((e && e.message) || e) }, 500); }
   const me = await whoami(request, env, g);
   if (!me) return json({ ok: false, error: 'Harus login.' }, 401);
   if (!me.profile || !me.profile.aktif) return json({ ok: false, error: 'Akun tidak aktif.' }, 403);
