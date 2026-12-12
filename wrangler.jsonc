@@ -1,6 +1,6 @@
 {
-  // Nama HARUS sama dengan nama Worker di Cloudflare (di sini: map-ruangsejuk).
-  "name": "map-ruangsejuk",
+  // Nama HARUS sama dengan nama Worker di Cloudflare (di sini: mapruangsejuk).
+  "name": "mapruangsejuk",
   "main": "worker.js",
   "compatibility_date": "2025-09-01",
   "assets": {

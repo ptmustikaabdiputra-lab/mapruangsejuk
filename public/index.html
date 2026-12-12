@@ -4097,7 +4097,8 @@ async function cloudLogin(){
   const email=u.includes('@')?u:u+EMAIL_DOMAIN;
   const {error}=await CLOUD.auth.signIn(email,pass);
   if(error) return authErr(/invalid/i.test(error.message)?'Username atau password salah':error.message);
-  await cloudAfterLogin();
+  try{await cloudAfterLogin()}
+  catch(e){console.error(e);authErr('Login Firebase berhasil, tetapi pemeriksaan akun gagal: '+((e&&e.message)||e)+'. Periksa rahasia FIREBASE_SA dan fungsi /api di Cloudflare.')}
 }
 async function cloudBoot(){
   CLOUD_AUTH=true;
@@ -4105,7 +4106,8 @@ async function cloudBoot(){
   if(!DB) DB=normalize({});
   const s=await CLOUD.auth.session();
   if(!s) return showAuth('login');
-  await cloudAfterLogin();
+  try{await cloudAfterLogin()}
+  catch(e){console.error(e);showAuth('login');authErr('Pemeriksaan akun gagal: '+((e&&e.message)||e)+'. Periksa rahasia FIREBASE_SA dan fungsi /api di Cloudflare.')}
 }
 async function cloudAfterLogin(){
   let prof=null;
