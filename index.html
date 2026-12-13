@@ -525,6 +525,29 @@ main{padding:28px 32px 60px;min-width:0}
 .sop-row i{flex:none;width:24px;height:24px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff}
 .sop-row.on{border-color:#10b981;background:rgba(16,185,129,.08)}.sop-row.on i{background:#10b981;border-color:#10b981}
 #netBar{position:fixed;left:0;right:0;top:0;z-index:9999;background:#92400e;color:#fff;font-size:12.5px;font-weight:600;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px;text-align:center;transform:translateY(-110%);transition:transform .25s}#netBar.on{transform:none}
+
+/* ===== Panel menu samping (HP) ===== */
+#mDrawer{position:fixed;inset:0;z-index:60}
+#mDrawer .mdr-bg{position:absolute;inset:0;background:rgba(2,6,23,.5);opacity:0;transition:opacity .22s}
+#mDrawer .mdr{position:absolute;top:0;bottom:0;left:0;width:min(84vw,330px);background:var(--card);color:var(--text);display:flex;flex-direction:column;transform:translateX(-103%);transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 50px rgba(2,6,23,.4)}
+#mDrawer.on .mdr-bg{opacity:1}
+#mDrawer.on .mdr{transform:none}
+.mdr-head{display:flex;align-items:center;gap:12px;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 16px;color:#fff;background:linear-gradient(135deg,#0284c7,#38bdf8)}
+.mdr-head .av{width:46px;height:46px;border-radius:50%;font-size:15px;flex:none;background:rgba(255,255,255,.22);color:#fff}
+.mdr-head b{display:block;font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mdr-head span{display:block;font-size:12px;opacity:.92;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mdr-x{margin-left:auto;flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;display:grid;place-items:center;cursor:pointer}
+.mdr-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 10px 12px}
+.mdr-grp{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:16px 10px 6px}
+.mdr-it{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:var(--text);padding:9px 10px;border-radius:14px;font:inherit;font-weight:600;font-size:14.5px;text-align:left;cursor:pointer}
+.mdr-it:active{background:rgba(2,132,199,.08)}
+.mdr-it i{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.mdr-it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mdr-it.on{background:rgba(2,132,199,.12);color:#0369a1}
+.mdr-bd{flex:none;background:#ef4444;color:#fff;border-radius:999px;font-size:11px;font-weight:800;min-width:20px;height:20px;display:grid;place-items:center;padding:0 6px}
+.mdr-foot{padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.mdr-out{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;border-radius:14px;border:1px solid rgba(239,68,68,.35);background:rgba(239,68,68,.08);color:#dc2626;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.mdr-ver{margin:8px 0 0;text-align:center;font-size:11px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -3933,6 +3956,7 @@ if('serviceWorker' in navigator){
 
 /* ============ TAMPILAN APLIKASI MOBILE ============ */
 const MPAGE={dashboard:['Beranda','home','#0284c7'],schedule:['Jadwal','cal','#0ea5e9'],orders:['Pesanan','order','#8b5cf6'],bookings:['Pendaftaran','inbox','#f97316'],customers:['Pelanggan','users','#10b981'],techs:['Teknisi','wrench','#f59e0b'],catalog:['Katalog','tag','#38bdf8'],payroll:['Gaji','wallet','#ec4899'],reports:['Rekapan','report','#6366f1'],finance:['Keuangan','wallet','#0d9488'],users:['Akses','shield','#ef4444'],reminders:['Servis & WA','bell','#25d366'],logs:['Log','file','#64748b'],settings:['Pengaturan','gear','#475569'],langganan:['Langganan','cal','#14b8a6'],asisten:['Asisten AI','report','#8b5cf6']};
+const MENU_SVG=(z=22)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`;
 function mTile(act,id,label,icon,color){
   return `<button class="mh-tile" data-act="${act}" ${id?`data-id="${id}"`:''}><i style="color:${color}">${ic(icon,24)}</i><span>${esc(label)}</span></button>`;
 }
@@ -3944,7 +3968,7 @@ function mobileHomeHtml(){
   let tiles=[];
   if(can('orders.create')) tiles.push(mTile('o-new','','Pesanan Baru','plus','#0284c7'));
   pages.forEach(k=>{const m=MPAGE[k];if(m) tiles.push(mTile('m-go',k,m[0],m[1],m[2]))});
-  if(tiles.length>8) tiles=tiles.slice(0,7).concat(mTile('m-menu','','Lainnya','grid','#64748b'));
+  if(tiles.length>8) tiles=tiles.slice(0,7).concat(mTile('m-menu','','Semua Menu','grid','#64748b'));
   const act=CU.role==='teknisi'?'o-lampiran':'o-ticket';
   const fin=can('finance');
   const recent=visibleOrders().slice(0,4).map(o=>{
@@ -3962,6 +3986,7 @@ function mobileHomeHtml(){
     <div class="mh-top">
       <div class="av mh-av">${ini(CU.nama)}</div>
       <div class="mh-hi"><small>Halo 👋</small><b>${esc(CU.nama)}</b></div>
+      <button class="mh-bell" data-act="m-menu" aria-label="Buka menu">${MENU_SVG(20)}</button>
       ${n||CU.role!=='teknisi'?`<button class="mh-bell" data-act="notif-open" aria-label="Pengingat">${ic('bell',20)}${n?`<span class="mh-badge">${n}</span>`:''}</button>`:''}
     </div>
     <div class="mh-search"><div class="sbox"><span>${ic('search',18)}</span><input id="mSearch" placeholder="Cari pesanan, pelanggan, no. tiket..." enterkeyhint="search"></div><button class="mh-filter" data-act="m-go" data-id="orders" aria-label="Filter pesanan">${ic('sliders',20)}</button></div>
@@ -3977,21 +4002,70 @@ function buildMobileNav(){
   const main=['dashboard','orders','customers','reminders','reports'].filter(k=>allowedPages().includes(k)).slice(0,4);
   const n=CU.role!=='teknisi'?dueCuci().length:0;
   el.innerHTML=main.map(k=>{const m=MPAGE[k];return `<button data-act="m-go" data-id="${k}" data-mp="${k}" aria-label="${m[0]}" title="${m[0]}">${ic(m[1],22)}${k==='reminders'&&n?`<span class="nb">${n}</span>`:''}</button>`}).join('')
-    +`<button data-act="m-menu" aria-label="Menu" title="Menu">${ic('grid',22)}</button>`;
+    +`<button data-act="m-menu" aria-label="Menu" title="Menu">${MENU_SVG(22)}</button>`;
   el.classList.remove('hidden');
   markMobileNav();
 }
 function markMobileNav(){
   document.querySelectorAll('#mnav [data-mp]').forEach(b=>b.classList.toggle('on',b.dataset.mp===page));
 }
-function openMobileMenu(){
-  if(!CU) return;
-  const tiles=PAGES.filter(([k])=>allowedPages().includes(k)).map(([k,nm,icn])=>{const m=MPAGE[k]||[nm||k,icn||'grid','#64748b'];return mTile('m-go',k,m[0],m[1],m[2])});
-  if(CU.role!=='teknisi') tiles.push(mTile('notif-open','','Pengingat Cuci','bell','#f59e0b'));
-  openModal('Menu',`<div class="kv" style="margin:-4px 0 16px"><b>${esc(CU.nama)}</b> · ${ROLE_LABEL[CU.role]}</div><div class="mh-grid">${tiles.join('')}</div>`,
-    `<button class="btn btn-g" data-act="close">Tutup</button><button class="btn btn-d" data-act="logout">${ic('logout',14)} Keluar</button>`);
+let drawerOpen=false;
+const MDR_GROUPS=[
+  ['Utama',['dashboard','schedule','orders','bookings','reminders','@cuci']],
+  ['Data',['customers','techs','catalog','langganan']],
+  ['Keuangan & Laporan',['payroll','reports','finance']],
+  ['Alat',['asisten','logs']],
+  ['Pengaturan',['users','settings']]
+];
+function drawerItem(k){
+  if(k==='@cuci'){
+    if(!CU||CU.role==='teknisi') return '';
+    const n=dueCuci().length;
+    return `<button class="mdr-it" data-act="dr-cuci"><i style="color:#f59e0b">${ic('bell',20)}</i><span>Pengingat Cuci</span>${n?`<em class="mdr-bd">${n}</em>`:''}</button>`;
+  }
+  if(!allowedPages().includes(k)) return '';
+  const pg=PAGES.find(p=>p[0]===k)||[k,k,'grid'];
+  const m=MPAGE[k]||[pg[1],pg[2],'#64748b'];
+  const label=k==='dashboard'?'Beranda':pg[1];
+  return `<button class="mdr-it${page===k?' on':''}" data-act="dr-go" data-id="${k}"><i style="color:${m[2]}">${ic(m[1],20)}</i><span>${esc(label)}</span></button>`;
 }
+function openMobileMenu(){
+  if(!CU||drawerOpen) return;
+  const used=new Set(MDR_GROUPS.flatMap(g=>g[1]));
+  const extra=allowedPages().filter(k=>!used.has(k));
+  const groups=MDR_GROUPS.concat(extra.length?[['Lainnya',extra]]:[]);
+  const body=groups.map(([title,keys])=>{
+    const rows=keys.map(drawerItem).join('');
+    return rows?`<div class="mdr-grp">${esc(title)}</div>${rows}`:'';
+  }).join('');
+  let el=document.getElementById('mDrawer'); if(el) el.remove();
+  el=document.createElement('div'); el.id='mDrawer';
+  el.innerHTML=`<div class="mdr-bg" data-act="dr-close"></div>
+    <aside class="mdr" role="dialog" aria-modal="true" aria-label="Menu">
+      <div class="mdr-head"><div class="av">${ini(CU.nama)}</div><div style="min-width:0"><b>${esc(CU.nama)}</b><span>${esc(ROLE_LABEL[CU.role]||'')}</span></div>
+        <button class="mdr-x" data-act="dr-close" aria-label="Tutup menu">${ic('x',18)}</button></div>
+      <div class="mdr-scroll">${body}</div>
+      <div class="mdr-foot"><button class="mdr-out" data-act="dr-logout">${ic('logout',16)} Keluar</button><p class="mdr-ver">${esc((DB.company&&DB.company.nama)||'MAP Service')}</p></div>
+    </aside>`;
+  document.body.appendChild(el);
+  drawerOpen=true;
+  try{history.pushState({mdr:1},'')}catch(e){}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('on')));
+}
+function closeDrawer(fromPop){
+  const el=document.getElementById('mDrawer');
+  if(!drawerOpen){ if(el) el.remove(); return; }
+  drawerOpen=false;
+  if(el){ el.classList.remove('on'); setTimeout(()=>el.remove(),240); }
+  if(!fromPop&&history.state&&history.state.mdr){ try{history.back()}catch(e){} }
+}
+window.addEventListener('popstate',()=>{ if(drawerOpen) closeDrawer(true); });
+ACT['dr-close']=()=>closeDrawer();
+ACT['dr-go']=(id)=>{closeDrawer();closeModal();setPage(id)};
+ACT['dr-cuci']=()=>{closeDrawer();ACT['notif-open']&&ACT['notif-open']()};
+ACT['dr-logout']=()=>{closeDrawer();logout()};
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&drawerOpen) closeDrawer();
   if(e.key==='Enter'&&e.target&&e.target.id==='mSearch'){
     const q=e.target.value;
     setPage('orders');
