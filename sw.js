@@ -1,5 +1,5 @@
 /* Service worker PT. MUSTIKA ABDI PUTRA: cache aplikasi agar bisa dibuka offline */
-const CACHE = 'mustika-abdi-putra-v16';
+const CACHE = 'mustika-abdi-putra-v14';
 const CORE = ['./', './index.html', './config.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-48.png'];
 
