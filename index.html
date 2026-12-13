@@ -3189,7 +3189,7 @@ function showAuth(mode){
       <div class="fld"><label class="lb">Password</label><div class="pw-wrap"><input class="inp" type="password" id="aPass" autocomplete="current-password" placeholder="••••••••"><button type="button" class="eye" data-act="auth-eye" aria-label="Lihat password">${ic('eye',16)}</button></div></div>
       <div id="aErr" class="auth-err"></div>
       <button class="auth-btn" data-act="login-submit">Masuk</button>
-      <div class="auth-foot">Lupa password? Minta admin untuk mengganti password Anda.</div>`;
+      <div class="auth-foot">Lupa password? Minta admin untuk mengganti password Anda.<br><small style="opacity:.75">${APP_VER}</small></div>`;
   }
   const u=$('#aUser'); if(u) u.focus();
 }
@@ -3956,6 +3956,7 @@ if('serviceWorker' in navigator){
 
 /* ============ TAMPILAN APLIKASI MOBILE ============ */
 const MPAGE={dashboard:['Beranda','home','#0284c7'],schedule:['Jadwal','cal','#0ea5e9'],orders:['Pesanan','order','#8b5cf6'],bookings:['Pendaftaran','inbox','#f97316'],customers:['Pelanggan','users','#10b981'],techs:['Teknisi','wrench','#f59e0b'],catalog:['Katalog','tag','#38bdf8'],payroll:['Gaji','wallet','#ec4899'],reports:['Rekapan','report','#6366f1'],finance:['Keuangan','wallet','#0d9488'],users:['Akses','shield','#ef4444'],reminders:['Servis & WA','bell','#25d366'],logs:['Log','file','#64748b'],settings:['Pengaturan','gear','#475569'],langganan:['Langganan','cal','#14b8a6'],asisten:['Asisten AI','report','#8b5cf6']};
+const APP_VER='Versi 15 · menu samping';
 const MENU_SVG=(z=22)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`;
 function mTile(act,id,label,icon,color){
   return `<button class="mh-tile" data-act="${act}" ${id?`data-id="${id}"`:''}><i style="color:${color}">${ic(icon,24)}</i><span>${esc(label)}</span></button>`;
@@ -4045,7 +4046,7 @@ function openMobileMenu(){
       <div class="mdr-head"><div class="av">${ini(CU.nama)}</div><div style="min-width:0"><b>${esc(CU.nama)}</b><span>${esc(ROLE_LABEL[CU.role]||'')}</span></div>
         <button class="mdr-x" data-act="dr-close" aria-label="Tutup menu">${ic('x',18)}</button></div>
       <div class="mdr-scroll">${body}</div>
-      <div class="mdr-foot"><button class="mdr-out" data-act="dr-logout">${ic('logout',16)} Keluar</button><p class="mdr-ver">${esc((DB.company&&DB.company.nama)||'MAP Service')}</p></div>
+      <div class="mdr-foot"><button class="mdr-out" data-act="dr-logout">${ic('logout',16)} Keluar</button><p class="mdr-ver">${esc((DB.company&&DB.company.nama)||'MAP Service')}<br>${APP_VER}</p></div>
     </aside>`;
   document.body.appendChild(el);
   drawerOpen=true;

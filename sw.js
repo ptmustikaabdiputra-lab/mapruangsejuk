@@ -1,5 +1,5 @@
 /* Service worker PT. MUSTIKA ABDI PUTRA: cache aplikasi agar bisa dibuka offline */
-const CACHE = 'mustika-abdi-putra-v15';
+const CACHE = 'mustika-abdi-putra-v16';
 const CORE = ['./', './index.html', './config.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-48.png'];
 
@@ -22,7 +22,7 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate') {
     const isApp = url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
     const key = isApp ? './index.html' : req;
-    e.respondWith(fetch(req).then(r => {
+    e.respondWith(fetch(req, { cache: 'no-store' }).then(r => {
       if (r && r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
       return r;
     }).catch(() => caches.match(key).then(hit => hit || caches.match('./index.html'))));
