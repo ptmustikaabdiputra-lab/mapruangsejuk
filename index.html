@@ -2413,7 +2413,7 @@ function appFooterHtml(){
   return `<footer class="app-foot">
     <div><b>${esc(C.nama)}</b> · ${esc(C.email||'')}</div>
     <div>${esc(legalLine(C))}</div>
-    <div>Manajemen Service AC · © ${new Date().getFullYear()}</div>
+    <div>Manajemen Service AC · © ${new Date().getFullYear()} · build 8.1-menu</div>
   </footer>`;
 }
 let cuciNotifShown=false;
@@ -3408,7 +3408,7 @@ const ACT={
   'auth-eye':(id,el)=>{const i=el.parentElement.querySelector('input');if(i)i.type=i.type==='password'?'text':'password'},
   logout:()=>logout(),
   'm-go':(id)=>{closeModal();setPage(id)},
-  'm-menu':()=>openMobileMenu(),
+  'm-menu':()=>{try{openMobileMenu()}catch(e){console.error(e);toast('Menu error: '+(e&&e.message||e),'warn')}},
 
   'bk-tab':(id)=>{bkTab=id;render()},
   'sv-sent':(id)=>{const o=order(id);if(!o)return;o.survei={at:Date.now(),by:CU.nama};logAct('Survei dikirim',o.no);save();setTimeout(refresh,400)},
