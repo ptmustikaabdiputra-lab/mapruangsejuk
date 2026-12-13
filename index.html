@@ -526,6 +526,17 @@ main{padding:28px 32px 60px;min-width:0}
 .sop-row.on{border-color:#10b981;background:rgba(16,185,129,.08)}.sop-row.on i{background:#10b981;border-color:#10b981}
 #netBar{position:fixed;left:0;right:0;top:0;z-index:9999;background:#92400e;color:#fff;font-size:12.5px;font-weight:600;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px;text-align:center;transform:translateY(-110%);transition:transform .25s}#netBar.on{transform:none}
 </style>
+<style>
+#mxSheet{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center}
+#mxSheet .mxs-back{position:absolute;inset:0;background:rgba(2,6,23,.5);backdrop-filter:blur(4px)}
+#mxSheet .mxs-box{position:relative;width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--card);color:var(--text);border-radius:26px 26px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px -20px rgba(0,0,0,.5);animation:up .25s}
+#mxSheet .mxs-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+#mxSheet .mxs-head h3{margin:0 0 2px;font-size:18px}
+#mxSheet .mxs-foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+#mxSheet .mh-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px;margin-bottom:18px}
+#mxSheet .mh-tile{display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:transparent;color:var(--text);font-weight:600;font-size:12px;cursor:pointer;padding:0;text-align:center}
+#mxSheet .mh-tile i{width:58px;height:58px;border-radius:18px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;box-shadow:var(--shadow)}
+</style>
 </head>
 <body>
 
@@ -2413,7 +2424,7 @@ function appFooterHtml(){
   return `<footer class="app-foot">
     <div><b>${esc(C.nama)}</b> · ${esc(C.email||'')}</div>
     <div>${esc(legalLine(C))}</div>
-    <div>Manajemen Service AC · © ${new Date().getFullYear()} · build 8.1-menu</div>
+    <div>Manajemen Service AC · © ${new Date().getFullYear()} · build 8.3</div>
   </footer>`;
 }
 let cuciNotifShown=false;
@@ -3408,7 +3419,7 @@ const ACT={
   'auth-eye':(id,el)=>{const i=el.parentElement.querySelector('input');if(i)i.type=i.type==='password'?'text':'password'},
   logout:()=>logout(),
   'm-go':(id)=>{closeModal();setPage(id)},
-  'm-menu':()=>{try{openMobileMenu()}catch(e){console.error(e);toast('Menu error: '+(e&&e.message||e),'warn')}},
+  'm-menu':()=>openMobileMenu(),
 
   'bk-tab':(id)=>{bkTab=id;render()},
   'sv-sent':(id)=>{const o=order(id);if(!o)return;o.survei={at:Date.now(),by:CU.nama};logAct('Survei dikirim',o.no);save();setTimeout(refresh,400)},
@@ -3984,12 +3995,34 @@ function buildMobileNav(){
 function markMobileNav(){
   document.querySelectorAll('#mnav [data-mp]').forEach(b=>b.classList.toggle('on',b.dataset.mp===page));
 }
+function closeMobileMenu(){const o=document.getElementById('mxSheet');if(o)o.remove()}
 function openMobileMenu(){
   if(!CU) return;
-  const tiles=PAGES.filter(([k])=>allowedPages().includes(k)).map(([k])=>{const m=MPAGE[k]||[(PAGES.find(p=>p[0]===k)||[])[1]||k,'grid','#64748b'];return mTile('m-go',k,m[0],m[1],m[2])});
-  if(CU.role!=='teknisi') tiles.push(mTile('notif-open','','Pengingat Cuci','bell','#f59e0b'));
-  openModal('Menu',`<div class="kv" style="margin:-4px 0 16px"><b>${esc(CU.nama)}</b> · ${ROLE_LABEL[CU.role]}</div><div class="mh-grid">${tiles.join('')}</div>`,
-    `<button class="btn btn-g" data-act="close">Tutup</button><button class="btn btn-d" data-act="logout">${ic('logout',14)} Keluar</button>`);
+  try{
+    closeMobileMenu();
+    const ap=allowedPages();
+    const items=PAGES.filter(p=>ap.includes(p[0])).map(p=>{const m=MPAGE[p[0]]||[p[1],'grid','#64748b'];return {k:p[0],label:m[0],icon:m[1],color:m[2]}});
+    const btn=(attr,label,icon,color)=>`<button type="button" class="mh-tile" ${attr}><i style="color:${color}">${ic(icon,24)}</i><span>${esc(label)}</span></button>`;
+    let tiles=items.map(i=>btn('data-k="'+i.k+'"',i.label,i.icon,i.color)).join('');
+    if(CU.role!=='teknisi') tiles+=btn('data-notif="1"','Pengingat Cuci','bell','#f59e0b');
+    const o=document.createElement('div');
+    o.id='mxSheet';
+    o.innerHTML=`<div class="mxs-back"></div><div class="mxs-box" role="dialog" aria-modal="true">
+      <div class="mxs-head"><div><h3>Menu</h3><div class="kv"><b>${esc(CU.nama)}</b> · ${esc(ROLE_LABEL[CU.role]||CU.role||'')}</div></div><button type="button" class="icon-btn mxs-x" aria-label="Tutup">${ic('x')}</button></div>
+      <div class="mh-grid">${tiles}</div>
+      <div class="mxs-foot"><button type="button" class="btn btn-g mxs-close">Tutup</button><button type="button" class="btn btn-d mxs-out">${ic('logout',14)} Keluar</button></div>
+    </div>`;
+    document.body.appendChild(o);
+    o.querySelector('.mxs-back').addEventListener('click',closeMobileMenu);
+    o.querySelector('.mxs-x').addEventListener('click',closeMobileMenu);
+    o.querySelector('.mxs-close').addEventListener('click',closeMobileMenu);
+    o.querySelector('.mxs-out').addEventListener('click',()=>{closeMobileMenu();logout()});
+    o.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{closeMobileMenu();setPage(b.getAttribute('data-k'))}));
+    const nb=o.querySelector('[data-notif]'); if(nb) nb.addEventListener('click',()=>{closeMobileMenu();openCuciModal()});
+  }catch(err){
+    console.error(err);
+    toast('Menu gagal dibuka: '+(err&&err.message||err),'warn');
+  }
 }
 document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&e.target&&e.target.id==='mSearch'){
