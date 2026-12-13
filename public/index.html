@@ -4098,7 +4098,7 @@ async function cloudLogin(){
   const {error}=await CLOUD.auth.signIn(email,pass);
   if(error) return authErr(/invalid/i.test(error.message)?'Username atau password salah':error.message);
   try{await cloudAfterLogin()}
-  catch(e){console.error(e);authErr('Login Firebase berhasil, tetapi pemeriksaan akun gagal: '+((e&&e.message)||e)+'. Periksa rahasia FIREBASE_SA dan fungsi /api di Cloudflare.')}
+  catch(e){console.error(e);authErr('Login berhasil, tetapi akun gagal diperiksa: '+((e&&e.message)||e)+'. Muat ulang halaman (Ctrl+Shift+R) lalu coba lagi.')}
 }
 async function cloudBoot(){
   CLOUD_AUTH=true;
@@ -4107,7 +4107,7 @@ async function cloudBoot(){
   const s=await CLOUD.auth.session();
   if(!s) return showAuth('login');
   try{await cloudAfterLogin()}
-  catch(e){console.error(e);showAuth('login');authErr('Pemeriksaan akun gagal: '+((e&&e.message)||e)+'. Periksa rahasia FIREBASE_SA dan fungsi /api di Cloudflare.')}
+  catch(e){console.error(e);showAuth('login');authErr('Pemeriksaan akun gagal: '+((e&&e.message)||e)+'. Muat ulang halaman (Ctrl+Shift+R) lalu coba lagi.')}
 }
 async function cloudAfterLogin(){
   let prof=null;
@@ -4117,14 +4117,7 @@ async function cloudAfterLogin(){
     showAuth('login');
     return authErr(prof?'Akun dinonaktifkan. Hubungi admin.':'Akun ini belum terdaftar sebagai staf.');
   }
-  if(prof.role==='admin'){
-    const aal=await CLOUD.auth.aal();
-    if(aal.currentLevel!=='aal2'){
-      const f=await CLOUD.auth.factors();
-      const ver=(f.totp||[]).find(x=>x.status==='verified');
-      return showMfa(ver?'challenge':'enroll',ver?ver.id:null);
-    }
-  }
+  // Login cukup username + password (verifikasi 2 langkah/QR dinonaktifkan).
   return cloudHydrate(prof);
 }
 

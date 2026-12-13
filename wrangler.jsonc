@@ -3,6 +3,8 @@
   "name": "mapruangsejuk",
   "main": "worker.js",
   "compatibility_date": "2025-09-01",
+  // Pertahankan variabel yang dipasang lewat dashboard saat deploy dari GitHub.
+  "keep_vars": true,
   "assets": {
     // Hanya isi folder ini yang menjadi halaman publik.
     "directory": "./public",

@@ -2,12 +2,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
     function pr()    { return get(/databases/$(db)/documents/profiles/$(request.auth.uid)).data; }
-    function mfaOk() { return exists(/databases/$(db)/documents/mfa/$(request.auth.uid))
-                         && get(/databases/$(db)/documents/mfa/$(request.auth.uid)).data.okAuthTime == request.auth.token.auth_time; }
     function staff() { return request.auth != null
                          && exists(/databases/$(db)/documents/profiles/$(request.auth.uid))
-                         && pr().aktif != false
-                         && (pr().role != 'admin' || mfaOk()); }   // admin wajib verifikasi 2 langkah
+                         && pr().aktif != false; }   // login cukup username + password
     function role()  { return pr().role; }
     function tech()  { return pr().tech_id; }
     function isAdmin() { return staff() && role() == 'admin'; }

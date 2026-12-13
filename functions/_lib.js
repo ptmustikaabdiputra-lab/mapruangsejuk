@@ -40,29 +40,29 @@ export async function cfgVal(request, env, key) {
     try { text = await (await env.ASSETS.fetch(new URL('/config.js', request.url))).text(); } catch (_) {}
     cfgCache = { text, exp: Date.now() + 5 * 60 * 1000 };
   }
-  const m = cfgCache.text.match(new RegExp('\b' + key + '\s*:\s*"([^"]*)"'));
+  const m = cfgCache.text.match(new RegExp('\\b' + key + '\\s*:\\s*"([^"]*)"'));
   return m ? m[1] : '';
 }
 
 // Verifikasi ID token milik pemanggil, kembalikan {uid, profile} atau null.
-export async function whoami(request, env, g) {
+export async function whoami(request, env, g, diag = {}) {
   const idToken = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-  if (!idToken) return null;
-  const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + await cfgVal(request, env, 'apiKey'),
-    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }) });
-  const j = await r.json();
+  if (!idToken) { diag.why = 'token login tidak terkirim dari browser'; return null; }
+  const apiKey = await cfgVal(request, env, 'apiKey');
+  if (!apiKey) { diag.why = 'apiKey kosong di /config.js yang disajikan server (isi public/config.js di GitHub dengan 6 nilai Firebase, lalu tunggu deploy)'; return null; }
+  let j, st = 0;
+  try {
+    const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + apiKey,
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }) });
+    st = r.status; j = await r.json();
+  } catch (_) { diag.why = 'tidak bisa menghubungi server Google'; return null; }
   const uid = j.users && j.users[0] && j.users[0].localId;
-  if (!uid) return null;
+  if (!uid) { diag.why = 'Google menolak token login (HTTP ' + st + (j.error && j.error.message ? ': ' + j.error.message : '') + ')'; return null; }
   const d = await fetch(fsUrl(g.pid, 'profiles/' + uid), { headers: { Authorization: 'Bearer ' + g.token } });
-  if (!d.ok) return { uid, profile: null };
+  if (!d.ok) { diag.why = 'profil tidak terbaca dari Firestore (HTTP ' + d.status + '); cek koleksi profiles dan ID dokumen = User UID'; return { uid, profile: null }; }
   const f = (await d.json()).fields || {};
   const role = f.role?.stringValue;
-  let mfa = true;
-  if (role === 'admin') {   // admin wajib lolos verifikasi 2 langkah pada sesi login yang sama
-    const at = Number(JSON.parse(atob(idToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))?.auth_time);
-    const m = await fsGet(g, 'mfa/' + uid);
-    mfa = !!m && Number(m.okAuthTime) === at;
-  }
+  const mfa = true;   // verifikasi 2 langkah dinonaktifkan
   return { uid, profile: { role, nama: f.nama?.stringValue || '', username: f.username?.stringValue || '', aktif: f.aktif?.booleanValue !== false, mfa } };
 }
 export const fsUrl = (pid, path) => `https://firestore.googleapis.com/v1/projects/${pid}/databases/(default)/documents/${path}`;
