@@ -548,6 +548,34 @@ main{padding:28px 32px 60px;min-width:0}
 .mdr-foot{padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 .mdr-out{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;border-radius:14px;border:1px solid rgba(239,68,68,.35);background:rgba(239,68,68,.08);color:#dc2626;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
 .mdr-ver{margin:8px 0 0;text-align:center;font-size:11px;color:var(--muted)}
+/* ===== Ambil kontak & pilih lokasi di peta ===== */
+.fld-ico{position:relative}
+.fld-ico .inp{padding-right:54px}
+.fld-ico .ico-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:10px;background:rgba(2,132,199,.12);color:#0369a1;display:grid;place-items:center;cursor:pointer}
+.lb-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.lb-row .lb{margin:0}
+.btn-map{display:inline-flex;align-items:center;gap:6px;border:0;background:rgba(2,132,199,.12);color:#0369a1;font:inherit;font-weight:700;font-size:12px;padding:7px 12px;border-radius:999px;cursor:pointer}
+#mapPick{position:fixed;inset:0;z-index:70;background:var(--card);color:var(--text);display:flex;flex-direction:column}
+.mp-top{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px}
+.mp-top b{font-size:15px;font-weight:800;flex:1;min-width:0}
+.mp-x{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);display:grid;place-items:center;cursor:pointer;flex:none}
+.mp-search{display:flex;gap:8px;padding:0 12px 10px;position:relative}
+.mp-search .inp{flex:1;min-width:0}
+.mp-search .btn{flex:none}
+.mp-res{position:absolute;left:12px;right:12px;top:100%;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(2,6,23,.25);max-height:42vh;overflow:auto}
+.mp-res button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-size:13px;padding:11px 12px;cursor:pointer}
+.mp-res button:last-child{border-bottom:0}
+.mp-res .mp-none{padding:12px;font-size:13px;color:var(--muted)}
+.mp-mapwrap{position:relative;flex:1;min-height:0;background:#e5e7eb}
+#mpMap{position:absolute;inset:0}
+.mp-pin{position:absolute;left:50%;top:50%;width:36px;height:46px;margin:-46px 0 0 -18px;z-index:500;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+.mp-gps{position:absolute;right:12px;bottom:14px;z-index:500;height:44px;padding:0 14px;border-radius:999px;border:0;background:#fff;color:#0369a1;font:inherit;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;box-shadow:0 6px 18px rgba(2,6,23,.3);cursor:pointer}
+.mp-sheet{padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}
+.mp-addr{font-size:13.5px;font-weight:600;line-height:1.4;min-height:38px}
+.mp-crd{font-size:11.5px;color:var(--muted);margin:2px 0 8px}
+.mp-chk{display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:10px}
+.mp-chk input{width:18px;height:18px}
+.mp-sheet .btn{width:100%;justify-content:center;height:46px}
 </style>
 </head>
 <body>
@@ -3041,12 +3069,12 @@ function custForm(id){
   openModal(id?'Edit Pelanggan':'Tambah Pelanggan',`
     <div class="grid g2">
       <div class="fld"><label class="lb">Nama Lengkap</label><input class="inp" id="cNama" value="${esc(c.nama)}" placeholder="Nama pelanggan"></div>
-      <div class="fld"><label class="lb">No. WhatsApp</label><input class="inp" id="cWa" value="${esc(c.wa)}" placeholder="08xxxxxxxxxx" inputmode="tel"></div>
+      <div class="fld"><label class="lb">No. WhatsApp</label><div class="fld-ico"><input class="inp" id="cWa" value="${esc(c.wa)}" placeholder="08xxxxxxxxxx" inputmode="tel">${CONTACT_OK()?`<button type="button" class="ico-btn" data-act="c-contact" aria-label="Ambil nomor dari kontak HP" title="Ambil dari kontak">${CONTACT_SVG}</button>`:''}</div></div>
     </div>
-    <div class="fld"><label class="lb">Alamat Lengkap</label><textarea class="txt" id="cAlamat" placeholder="Jalan, nomor, RT/RW, kelurahan, kecamatan, kota">${esc(c.alamat)}</textarea></div>
+    <div class="fld"><div class="lb-row"><label class="lb" for="cAlamat">Alamat Lengkap</label><button type="button" class="btn-map" data-act="c-map">${PIN_SVG} Pilih di peta</button></div><textarea class="txt" id="cAlamat" placeholder="Jalan, nomor, RT/RW, kelurahan, kecamatan, kota">${esc(c.alamat)}</textarea></div>
     <div class="grid g2">
-      <div class="fld"><label class="lb">Latitude (opsional)</label><input class="inp" id="cLat" value="${esc(c.lat)}" placeholder="-6.9xxxx"></div>
-      <div class="fld"><label class="lb">Longitude (opsional)</label><input class="inp" id="cLng" value="${esc(c.lng)}" placeholder="108.5xxxx"></div>
+      <div class="fld"><label class="lb">Latitude (otomatis dari peta)</label><input class="inp" id="cLat" value="${esc(c.lat)}" placeholder="-6.9xxxx"></div>
+      <div class="fld"><label class="lb">Longitude (otomatis dari peta)</label><input class="inp" id="cLng" value="${esc(c.lng)}" placeholder="108.5xxxx"></div>
     </div>
     <div class="fld"><label class="lb">Catatan</label><input class="inp" id="cCat" value="${esc(c.catatan)}" placeholder="Contoh: lantai 2, bel rusak"></div>
     <div class="fld"><label class="lb">Pengingat servis berkala (bulan)</label><input type="number" class="inp" id="cServis" value="${c.servisBulan||6}" min="1"></div>
@@ -3956,7 +3984,7 @@ if('serviceWorker' in navigator){
 
 /* ============ TAMPILAN APLIKASI MOBILE ============ */
 const MPAGE={dashboard:['Beranda','home','#0284c7'],schedule:['Jadwal','cal','#0ea5e9'],orders:['Pesanan','order','#8b5cf6'],bookings:['Pendaftaran','inbox','#f97316'],customers:['Pelanggan','users','#10b981'],techs:['Teknisi','wrench','#f59e0b'],catalog:['Katalog','tag','#38bdf8'],payroll:['Gaji','wallet','#ec4899'],reports:['Rekapan','report','#6366f1'],finance:['Keuangan','wallet','#0d9488'],users:['Akses','shield','#ef4444'],reminders:['Servis & WA','bell','#25d366'],logs:['Log','file','#64748b'],settings:['Pengaturan','gear','#475569'],langganan:['Langganan','cal','#14b8a6'],asisten:['Asisten AI','report','#8b5cf6']};
-const APP_VER='Versi 15 · menu samping';
+const APP_VER='Versi 16 · kontak & peta';
 const MENU_SVG=(z=22)=>`<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`;
 function mTile(act,id,label,icon,color){
   return `<button class="mh-tile" data-act="${act}" ${id?`data-id="${id}"`:''}><i style="color:${color}">${ic(icon,24)}</i><span>${esc(label)}</span></button>`;
@@ -4065,6 +4093,153 @@ ACT['dr-close']=()=>closeDrawer();
 ACT['dr-go']=(id)=>{closeDrawer();closeModal();setPage(id)};
 ACT['dr-cuci']=()=>{closeDrawer();ACT['notif-open']&&ACT['notif-open']()};
 ACT['dr-logout']=()=>{closeDrawer();logout()};
+/* ============ AMBIL KONTAK & PILIH LOKASI DI PETA (gratis: OpenStreetMap + Nominatim) ============ */
+const CONTACT_OK=()=>!!(navigator.contacts&&window.ContactsManager);
+const CONTACT_SVG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4z"/><circle cx="11" cy="10" r="2.6"/><path d="M6.5 17c.6-2 2.2-3 4.5-3s3.900 1 4.500 3M22 8v2M22 14v2"/></svg>';
+const PIN_SVG='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.100-7-11.500A7 7 0 0 1 19 9.500C19 14.900 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>';
+const MAP_DEFAULT=[-6.7063,108.5570];
+function normHp(t){
+  let d=String(t||'').replace(/[^\d+]/g,'');
+  if(d.startsWith('+62')) d='0'+d.slice(3); else if(d.startsWith('62')) d='0'+d.slice(2);
+  return d;
+}
+async function pickContact(){
+  if(!CONTACT_OK()) return toast('Ambil dari kontak hanya didukung di Chrome Android. Ketik nomornya manual.','warn');
+  try{
+    const r=await navigator.contacts.select(['name','tel'],{multiple:false});
+    if(!r||!r.length) return;
+    const c=r[0], tel=(c.tel||[])[0]||'';
+    if(!tel) return toast('Kontak ini tidak punya nomor telepon','warn');
+    $('#cWa').value=normHp(tel);
+    const nm=(c.name||[])[0];
+    if(nm&&!$('#cNama').value.trim()) $('#cNama').value=nm;
+    toast('Nomor diambil dari kontak');
+  }catch(e){ if(!e||e.name!=='AbortError') toast('Tidak bisa membuka daftar kontak','warn') }
+}
+function loadLeaflet(){
+  if(window.L&&window.L.map) return Promise.resolve();
+  return new Promise((res,rej)=>{
+    if(!document.getElementById('lfCss')){
+      const l=document.createElement('link'); l.id='lfCss'; l.rel='stylesheet';
+      l.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'; document.head.appendChild(l);
+    }
+    const s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js';
+    s.onload=()=>(window.L&&window.L.map)?res():rej(new Error('leaflet'));
+    s.onerror=()=>rej(new Error('offline'));
+    document.head.appendChild(s);
+  });
+}
+let nomNext=0;
+async function nomFetch(path){
+  const now=Date.now(), at=Math.max(now,nomNext); nomNext=at+1100;   // patuhi batas 1 permintaan/detik
+  if(at>now) await new Promise(r=>setTimeout(r,at-now));
+  const r=await fetch('https://nominatim.openstreetmap.org/'+path+'&format=jsonv2&accept-language=id',{headers:{Accept:'application/json'}});
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return r.json();
+}
+let mapPickOpen=false, mp=null;
+function openMapPick(){
+  if(mapPickOpen||!$('#cAlamat')) return;
+  const lat0=parseFloat(String($('#cLat').value).replace(',','.')), lng0=parseFloat(String($('#cLng').value).replace(',','.'));
+  const has=isFinite(lat0)&&isFinite(lng0), addr=$('#cAlamat').value.trim();
+  const el=document.createElement('div'); el.id='mapPick';
+  el.innerHTML=`<div class="mp-top"><button class="mp-x" data-act="mp-close" aria-label="Tutup">${ic('x',18)}</button><b>Pilih Lokasi Rumah Pelanggan</b></div>
+    <div class="mp-search"><input class="inp" id="mpQ" placeholder="Cari alamat / nama tempat / jalan" value="${esc(addr)}" enterkeyhint="search"><button class="btn btn-p" data-act="mp-search">Cari</button><div class="mp-res" id="mpRes" hidden></div></div>
+    <div class="mp-mapwrap"><div id="mpMap"></div>
+      <svg class="mp-pin" viewBox="0 0 36 46" aria-hidden="true"><path d="M18 45C18 45 3 29.500 3 17.500a15 15 0 0 1 30 0C33 29.500 18 45 18 45z" fill="#ef4444" stroke="#fff" stroke-width="2.500"/><circle cx="18" cy="17.500" r="5.500" fill="#fff"/></svg>
+      <button class="mp-gps" data-act="mp-gps">${PIN_SVG} Lokasi saya</button></div>
+    <div class="mp-sheet"><div class="mp-addr" id="mpAddr">Geser peta sampai penanda tepat di rumah pelanggan.</div><div class="mp-crd" id="mpCrd"></div>
+      <label class="mp-chk"><input type="checkbox" id="mpFill" ${addr?'':'checked'}> Isi kolom alamat dari hasil peta${addr?' (ganti alamat yang sudah diketik)':''}</label>
+      <button class="btn btn-p" data-act="mp-use">${ic('check')} Gunakan lokasi ini</button></div>`;
+  document.body.appendChild(el);
+  mapPickOpen=true; mp={map:null,addr:'',tok:0,pend:null,timer:null,hasInit:has};
+  try{history.pushState({mp:1},'')}catch(e){}
+  $('#mpQ').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); mpSearch() } });
+  loadLeaflet().then(()=>{
+    if(!mapPickOpen) return;
+    const map=L.map('mpMap',{zoomControl:true});
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+    map.setView(has?[lat0,lng0]:MAP_DEFAULT,has?17:13);
+    mp.map=map;
+    setTimeout(()=>map.invalidateSize(),60);
+    map.on('moveend',mpSchedule);
+    if(has) mpSchedule(); else if(addr) mpSearch(true); else mpSchedule();
+  }).catch(()=>{ closeMapPick(); toast('Peta butuh internet. Isi latitude/longitude manual atau coba lagi saat online.','warn') });
+}
+function closeMapPick(fromPop){
+  const el=document.getElementById('mapPick');
+  if(!mapPickOpen){ if(el) el.remove(); return }
+  mapPickOpen=false;
+  clearTimeout(mp&&mp.timer);
+  try{ mp&&mp.map&&mp.map.remove() }catch(e){}
+  mp=null; if(el) el.remove();
+  if(!fromPop&&history.state&&history.state.mp){ try{history.back()}catch(e){} }
+}
+window.addEventListener('popstate',()=>{ if(mapPickOpen) closeMapPick(true) });
+function mpSchedule(){
+  if(!mp||!mp.map) return;
+  const c=mp.map.getCenter();
+  $('#mpCrd').textContent=c.lat.toFixed(6)+', '+c.lng.toFixed(6);
+  clearTimeout(mp.timer);
+  const tok=++mp.tok;
+  $('#mpAddr').textContent='Mencari nama jalan…';
+  mp.pend=new Promise(done=>{
+    mp.timer=setTimeout(async()=>{
+      try{
+        const j=await nomFetch('reverse?lat='+c.lat.toFixed(6)+'&lon='+c.lng.toFixed(6)+'&zoom=18');
+        if(!mp||tok!==mp.tok) return done();
+        mp.addr=(j&&j.display_name)||'';
+        $('#mpAddr').textContent=mp.addr||'Nama jalan tidak ditemukan di titik ini. Koordinat tetap bisa dipakai.';
+      }catch(e){
+        if(mp&&tok===mp.tok){ mp.addr=''; $('#mpAddr').textContent='Nama jalan belum bisa diambil (coba geser sedikit). Koordinat tetap bisa dipakai.' }
+      }
+      done();
+    },700);
+  });
+}
+async function mpSearch(auto){
+  const q=($('#mpQ')||{}).value?.trim(); const box=$('#mpRes');
+  if(!q||!box) return;
+  box.hidden=false; box.innerHTML='<div class="mp-none">Mencari…</div>';
+  try{
+    let list=await nomFetch('search?q='+encodeURIComponent(q)+'&limit=6&countrycodes=id');
+    if(!list.length&&q.includes(',')){   // alamat rinci sering tidak ketemu: coba bagian belakangnya saja
+      const parts=q.split(',').map(s=>s.trim()).filter(Boolean);
+      list=await nomFetch('search?q='+encodeURIComponent(parts.slice(-3).join(', '))+'&limit=6&countrycodes=id');
+    }
+    if(!mapPickOpen) return;
+    if(!list.length){ box.innerHTML='<div class="mp-none">Tidak ditemukan. Coba kata kunci lebih singkat (nama jalan + kota), atau geser peta manual.</div>'; if(auto) box.hidden=true; return }
+    if(auto){ box.hidden=true; mp.map.setView([+list[0].lat,+list[0].lon],17); return }
+    box.innerHTML=list.map((p,i)=>`<button data-act="mp-pick" data-id="${i}">${esc(p.display_name)}</button>`).join('');
+    mp.results=list;
+  }catch(e){ if(box) box.innerHTML='<div class="mp-none">Pencarian gagal. Periksa internet lalu coba lagi.</div>' }
+}
+async function mpUse(){
+  if(!mp||!mp.map) return;
+  if(mp.pend) await Promise.race([mp.pend,new Promise(r=>setTimeout(r,6000))]);
+  if(!mp||!mp.map) return;
+  const c=mp.map.getCenter(), fill=$('#mpFill').checked, addr=mp.addr;
+  $('#cLat').value=c.lat.toFixed(6); $('#cLng').value=c.lng.toFixed(6);
+  if(fill&&addr) $('#cAlamat').value=addr;
+  closeMapPick();
+  updateCustMap();
+  toast(fill&&!addr?'Koordinat terisi. Nama jalan tidak ditemukan, isi alamat manual.':'Lokasi terisi otomatis');
+}
+ACT['c-contact']=()=>pickContact();
+ACT['c-map']=()=>openMapPick();
+ACT['mp-close']=()=>closeMapPick();
+ACT['mp-search']=()=>mpSearch();
+ACT['mp-use']=()=>mpUse();
+ACT['mp-pick']=(i)=>{ const p=mp&&mp.results&&mp.results[+i]; if(!p||!mp.map) return; $('#mpRes').hidden=true; mp.map.setView([+p.lat,+p.lon],18) };
+ACT['mp-gps']=()=>{
+  if(!navigator.geolocation||!mp||!mp.map) return toast('GPS tidak tersedia di perangkat ini','warn');
+  toast('Mencari lokasi Anda…');
+  navigator.geolocation.getCurrentPosition(
+    pos=>{ if(mp&&mp.map) mp.map.setView([pos.coords.latitude,pos.coords.longitude],18) },
+    ()=>toast('Tidak bisa mengambil lokasi. Aktifkan GPS dan izinkan lokasi untuk Chrome.','warn'),
+    {enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+};
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&drawerOpen) closeDrawer();
   if(e.key==='Enter'&&e.target&&e.target.id==='mSearch'){

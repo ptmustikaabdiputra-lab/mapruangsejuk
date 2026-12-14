@@ -1,5 +1,5 @@
 /* Service worker PT. MUSTIKA ABDI PUTRA: cache aplikasi agar bisa dibuka offline */
-const CACHE = 'mustika-abdi-putra-v16';
+const CACHE = 'mustika-abdi-putra-v17';
 const CORE = ['./', './index.html', './config.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-48.png'];
 
@@ -16,7 +16,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   // Jangan cache panggilan database cloud (Supabase) agar data selalu terbaru
-  if (/googleapis.com$|firebaseio.com$|gstatic.com$/.test(url.hostname) || url.pathname.startsWith('/api/')) return;
+  if (/googleapis.com$|firebaseio.com$|gstatic.com$|openstreetmap.org$/.test(url.hostname) || url.pathname.startsWith('/api/')) return;
   // Halaman: coba jaringan dulu, jika offline pakai cache.
   // Halaman lain (mis. /daftar) disimpan dengan kuncinya sendiri, tidak menimpa index.html
   if (req.mode === 'navigate') {
