@@ -700,11 +700,37 @@ main{padding:28px 32px 60px;min-width:0}
 
 /* ======================= DOKUMEN PROFESIONAL ======================= */
 .ticket{--dn:#0b2a5b;--do:#f97316;--dl:#eef4fb;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;border-radius:14px;padding:28px 32px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.ticket .doc-band{height:6px;border-radius:6px;margin:0 0 20px;background:linear-gradient(90deg,var(--dn) 0 62%,#1d6fd6 62% 80%,var(--do) 80%)}
-.ticket .tk-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:20px 28px;border-bottom:1px solid #d6dfec;padding-bottom:16px;margin-bottom:18px}
-.ticket .tk-l{flex:1 1 290px;min-width:0}
-.ticket .tk-r{flex:0 1 260px;margin-left:auto;text-align:right}
-.ticket .doc-logo{display:block;height:92px;width:auto;max-width:300px;object-fit:contain;margin:0 0 10px}
+.ticket .lh{display:flex;align-items:center;gap:0;margin-bottom:14px}
+.ticket .lh-logo{flex:0 0 auto;padding-right:16px}
+.ticket .lh-logo .logo{width:70px;height:70px;font-size:20px}
+.ticket .lh-info{flex:1 1 auto;min-width:0;position:relative;padding:2px 0 2px 18px;display:grid;gap:3px}
+.ticket .lh-info::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:2px;background:linear-gradient(to bottom,var(--dn) 0 34%,#1d6fd6 34% 68%,var(--do) 68% 100%)}
+.ticket .lh-name{font-size:25px;font-weight:800;letter-spacing:.03em;color:var(--dn);line-height:1.15;text-transform:uppercase}
+.ticket .lh-tag{font-size:13px;font-style:italic;color:#0b64c0;margin-bottom:3px}
+.ticket .lh-line{font-size:12px;color:#1e293b;line-height:1.45}
+.ticket .lh-line b{font-weight:800;color:#0f172a}
+.ticket .lh-line .sep-bar{margin:0 9px;color:var(--do);font-weight:800}
+.ticket .lh-legal{font-size:10.5px;color:#64748b;margin-top:2px}
+.ticket .lh-legal b{font-weight:800}
+.ticket .lh-legal .sep{margin:0 8px;color:var(--do)}
+/* garis bawah kop: dua baris, segmen warna logo + ujung putus-putus */
+.ticket .doc-band{display:grid;gap:4px;height:auto;margin:0 0 18px;background:none;border-radius:0}
+.ticket .doc-band>div{display:flex;gap:0;align-items:stretch}
+.ticket .doc-band i{display:block;border-radius:0}
+.ticket .doc-band .r1{height:7px}
+.ticket .doc-band .r1 i:nth-child(1){flex:0 0 37.5%;background:var(--dn)}
+.ticket .doc-band .r1 i:nth-child(2){flex:0 0 27.5%;background:#1d6fd6}
+.ticket .doc-band .r1 i:nth-child(3){flex:0 0 18.5%;background:var(--do)}
+.ticket .doc-band .r1 i.dash{flex:1 1 auto;margin-left:1%;background:repeating-linear-gradient(90deg,var(--do) 0 14px,transparent 14px 22px)}
+.ticket .doc-band .r2{height:4px}
+.ticket .doc-band .r2 i:nth-child(1){flex:0 0 48.7%;background:var(--do)}
+.ticket .doc-band .r2 i:nth-child(2){flex:0 0 39.7%;background:#1d6fd6}
+.ticket .doc-band .r2 i.dash{flex:1 1 auto;margin-left:1%;background:repeating-linear-gradient(90deg,var(--dn) 0 14px,transparent 14px 22px)}
+.ticket .tk-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 28px;border-bottom:0;padding-bottom:0;margin-bottom:16px}
+.ticket .tk-l{flex:1 1 auto;min-width:0}
+.ticket .tk-r{flex:0 1 270px;margin-left:auto;text-align:right}
+.ticket .tk-head .doc-meta{margin:0}
+.ticket .doc-logo{display:block;height:100px;width:auto;max-width:230px;object-fit:contain;margin:0}
 .ticket .doc-title{font-size:27px;font-weight:800;letter-spacing:.14em;color:var(--dn);line-height:1.1}
 .ticket .doc-badge{display:inline-block;margin-top:9px;padding:4px 13px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.12em;border:1.5px solid}
 .ticket .doc-badge.ok{color:#047857;background:#ecfdf5;border-color:#10b981}
@@ -738,12 +764,15 @@ main{padding:28px 32px 60px;min-width:0}
 .ticket .sig-area{border-bottom-color:var(--dn)}
 .ticket .foot{margin-top:26px;padding-top:0;border-top:0;color:#5b6b85;line-height:1.6}
 .ticket .foot::before{content:"";display:block;height:3px;border-radius:3px;margin-bottom:12px;background:linear-gradient(90deg,var(--dn) 0 62%,#1d6fd6 62% 80%,var(--do) 80%)}
-@media print{.ticket .tk-grid{grid-template-columns:1fr 1fr}.ticket .tk-l{flex:1 1 300px}}
+@media print{.ticket .tk-grid{grid-template-columns:1fr 1fr}}
 @media (max-width:520px){
   .ticket{padding:20px 16px}
   .ticket .tk-r{flex-basis:100%;text-align:left}
+  .ticket .lh{flex-wrap:wrap;row-gap:10px}
+  .ticket .lh-name{font-size:17px}
+  .ticket .lh-info{padding-left:12px}
   .ticket .doc-logo{height:64px}
-  .ticket .doc-title{font-size:22px}
+    .ticket .doc-title{font-size:22px}
 }
 /* Halaman daftar & riwayat publik memakai logo lebar */
 </style>
@@ -2176,17 +2205,25 @@ function payInfoHtml(text,preview){
 function legalLine(C){return [C.legalitas,C.nib?('NIB '+C.nib):''].filter(Boolean).join(' · ')}
 function brandHead(title,noLabel,noVal,dateLabel,dateVal,badge){
   const C=DB.company;
-  return `<div class="doc-band"></div>
+  const logo=C.logo?`<img class="doc-logo" src="${C.logo}" alt="${esc(C.nama)}">`:`<div class="logo">MAP</div>`;
+  const legal=[C.legalitas?esc(C.legalitas):'',C.nib?`<b>NIB:</b> ${esc(C.nib)}`:''].filter(Boolean).join('<span class="sep">•</span>');
+  return `<div class="lh">
+    <div class="lh-logo">${logo}</div>
+    <div class="lh-info">
+      <div class="lh-name">${esc(C.nama)}</div>
+      <div class="lh-tag">${esc(C.tagline||'Beyond Comfort, Beyond Quality')}</div>
+      <div class="lh-line"><b>Alamat:</b> ${esc(C.alamat)}</div>
+      <div class="lh-line"><b>Telp / WA:</b> ${esc(C.telp)}${C.email?`<span class="sep-bar">|</span><b>Email:</b> ${esc(C.email)}`:''}</div>
+      ${legal?`<div class="lh-legal">${legal}</div>`:''}
+    </div>
+  </div>
+  <div class="doc-band"><div class="r1"><i></i><i></i><i></i><i class="dash"></i></div><div class="r2"><i></i><i></i><i class="dash"></i></div></div>
   <div class="tk-head">
     <div class="tk-l">
-      ${docLogoHtml()}
-      <div class="doc-contact"><div>${ic('map',13)}<span>${esc(C.alamat)}</span></div>
-      <div>${ic('phone',13)}<span>${esc(C.telp)}</span>${C.email?`<span class="sep">·</span>${ic('mail',13)}<span>${esc(C.email)}</span>`:''}</div>
-      <div class="legal">${ic('shield',13)}<span>${esc(legalLine(C))}</span></div></div>
-    </div>
-    <div class="tk-r">
       <div class="doc-title">${title}</div>
       ${badge?`<span class="doc-badge ${badge.cls||''}">${esc(badge.text)}</span>`:''}
+    </div>
+    <div class="tk-r">
       <dl class="doc-meta"><div><dt>${noLabel}</dt><dd>${esc(noVal)}</dd></div><div><dt>${dateLabel}</dt><dd>${fmtD(dateVal)}</dd></div></dl>
     </div>
   </div>`;
